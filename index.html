@@ -279,7 +279,7 @@ function bookPage(id) {
     if (time === null) throw new Error('Choose a time.');
     const r = await send('bookVisit', { car: c.id, type, start: day * 1440 + time, name: name.value, phone: phone.value, offer: digits(offer.value), others: others.checked });
     remember(name.value, phone.value); mine = [r].concat(mine.filter(x => x.id !== r.id)).slice(0, 10); store.set('visits', mine);
-    try { await loadSite(); } catch (ignore) { /* the visit is saved: show it anyway */ }
+    c.taken.push(r.start); loadSite().catch(() => { /* the visit is saved: show it at once and refresh behind */ });
     location.hash = '#/visit/' + r.id;
   }, el('fieldset', { className: 'f' }, el('legend', { textContent: 'What would you like to do?' }), el('div', { className: 'kinds' }, VISITS.map(([k, words]) => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'kind', value: k, checked: k === type, onchange() { type = k; } }), el('span', { textContent: words }))))),
     el('fieldset', { className: 'f' }, el('legend', { textContent: 'Which day?' }), el('div', { className: 'days' }, days.map(d => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'day', value: d, checked: d === day, onchange() { day = d; drawTimes(); } }), el('span', {}, say(d, { weekday: 'short' }), el('b', { textContent: say(d, { day: 'numeric' }) }), say(d, { month: 'short' })))))),

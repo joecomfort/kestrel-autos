@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2C63">
+<meta name="robots" content="noindex">
+<meta name="description" content="Used cars in Lagos, each with an honest report of what our mechanic found. Pick a budget and book a visit.">
+<title>Cars for sale</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M22 14h56l16 52H6z' fill='%231F2C63'/><path d='M30 54l12-26M50 54V28M70 54L58 28' stroke='%23FFEE8C' stroke-width='7' stroke-linecap='round'/><rect x='6' y='70' width='88' height='16' rx='4' fill='%232F46C4'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A2242;--glass:#1F2C63;--act:#2F46C4;--mark:#FFEE8C;--ground:#D3D9E2;--pale:#EEF1F6;--line:#C5CCD8;--soft:#4F5873;--good:#17663F;--warn:#7A4700;--bad:#A3212B}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-weight:800;line-height:1.14;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,46px)}
+h1:focus{outline:none}
+h2{font-size:24px}
+p,ul,dl,dd,fieldset{margin:0;padding:0;border:0;min-width:0}
+ul{list-style:none}
+a{color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.narrow{max-width:600px}
+.page{padding-top:22px;padding-bottom:56px}
+.small{font-size:15px;color:var(--soft)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;min-height:60px}
+.top a{display:inline-block;padding:12px 8px;text-decoration:none;white-space:nowrap}
+.top .name{margin-right:auto;padding-left:0;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.top nav{margin-left:-8px;white-space:nowrap}
+.top nav a:last-child{padding-right:0}
+.top [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+
+/* the question the page opens with */
+.ask{padding-top:18px;padding-bottom:24px}
+.spend{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.spend output{font-weight:800;font-size:clamp(30px,8vw,46px);line-height:1.14;letter-spacing:-.02em;color:var(--act);font-variant-numeric:tabular-nums}
+input[type=range]{display:block;width:100%;max-width:640px;height:48px;margin:4px 0 6px;accent-color:var(--act)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;font-weight:600;line-height:1.2;text-align:center}
+.pick input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
+
+/* the car lot: painted bays, every car facing you, prices on the glass */
+.lot{background:var(--ground);padding:16px 0 40px}
+.lot .tell{min-height:26px;font-weight:600}
+.bays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px;row-gap:26px}
+.bays li{position:relative;border-left:5px solid #fff}
+.bays li:nth-child(2n)::after,.bays li:last-child::after{content:"";position:absolute;top:0;bottom:0;right:0;width:5px;background:#fff}
+.bays a{display:block;height:100%;padding:8px 10px 14px;text-decoration:none}
+.bays h3{font-size:18px;margin-top:10px}
+.bays .cost{font-weight:800;font-size:18px;margin-top:4px}
+.bays .is{font-weight:600;font-size:15px;margin-top:4px}
+.bays a:hover h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.front{display:block;width:100%;height:auto}
+.front text{font-family:"Caveat Brush","Comic Sans MS",cursive;fill:var(--mark);text-anchor:middle}
+.shot{position:relative}
+.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--pale)}
+.shot b{position:absolute;left:0;right:0;bottom:0;background:rgb(31 44 99/.88);color:var(--mark);font:400 27px/1.2 "Caveat Brush","Comic Sans MS",cursive;text-align:center;padding:4px}
+.none{background:#fff;padding:22px 18px;margin-top:16px;max-width:600px}
+
+.hero{background:var(--ground);padding:18px 0 22px}
+.hero .front{max-width:430px;margin:auto}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.strip img{flex:0 0 min(100%,640px);width:100%;aspect-ratio:4/3;object-fit:cover;scroll-snap-align:start;background:var(--pale)}
+.price{font-weight:800;font-size:28px;margin-top:8px}
+.two{display:grid;gap:34px;margin-top:24px}
+.two>*{min-width:0}
+.rows{margin-top:12px}
+.rows div{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rows dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.box2{background:var(--pale);padding:16px 16px 14px;margin-top:16px}
+.box2 h3{font-size:18px}
+.f{display:block;font-weight:600;margin-top:16px}
+.f small{font-weight:400;font-size:15px;color:var(--soft)}
+.f legend{padding:0;margin-bottom:8px}
+.in{display:block;width:100%;min-width:0;min-height:50px;margin-top:5px;padding:10px 12px;border:2px solid #7C869C;border-radius:6px;background:#fff;font-weight:400}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds span{height:100%}
+.days{display:flex;gap:7px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px}
+.days .pick{flex:0 0 76px}
+.days span{flex-direction:column;min-height:66px;padding:6px 2px;font-size:15px}
+.days b{font-size:21px;line-height:1.1}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.times span{padding:8px 4px}
+.times input:disabled{cursor:default}
+.times input:disabled+span{background:var(--pale);border-color:var(--pale);color:var(--soft);text-decoration:line-through}
+.tick{display:flex;gap:10px;align-items:flex-start;margin-top:18px}
+.tick input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--act)}
+.err{color:var(--bad);font-weight:600;margin-top:14px}
+.err:empty{display:none}
+.main,.other{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;padding:12px 18px;border:2px solid var(--act);border-radius:6px;font-weight:800;text-align:center;text-decoration:none}
+.main{background:var(--act);color:#fff}
+.other{background:#fff;color:var(--ink);border-color:var(--ink)}
+.main:disabled{opacity:.6}
+details{border-bottom:1px solid var(--line)}
+summary{padding:15px 0;font-weight:600;cursor:pointer}
+details p{padding-bottom:16px;max-width:65ch}
+footer{padding:22px 0 84px;background:var(--pale)}
+@media (min-width:640px){.bays{grid-template-columns:repeat(3,minmax(0,1fr))}.bays li:nth-child(2n):not(:last-child)::after{content:none}.bays li:nth-child(3n)::after{content:""!important}.bays a{padding:8px 20px 16px}.bays h3,.bays .cost{font-size:20px}}
+@media (min-width:980px){.bays{grid-template-columns:repeat(4,minmax(0,1fr))}.bays li:nth-child(3n):not(:last-child)::after{content:none!important}.bays li:nth-child(4n):not(:last-child)::after{content:""!important}.two{grid-template-columns:1fr 1fr;gap:56px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="name" href="#/" id="name">Cars for sale</a>
+  <nav aria-label="Main"><a href="#/find">Find me a car</a><a href="#/questions">Questions</a></nav>
+</div></header>
+<main id="view"><div class="wrap page"><p role="status">Opening the showroom…</p></div></main>
+<footer><div class="wrap small" id="foot"></div></footer>
+
+<script>
+// The web app address of the Apps Script behind this website. It must end in /exec.
+const API_URL = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbxq1tlm9O-U5JRn62cdWzN4vvDYEWlfnS71M8I7tF-JaPD2nHynAhq37b2TXfpZPZoL1g/exec';
+
+const $ = id => document.getElementById(id);
+const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
+const el = (tag, props = {}, ...kids) => {
+  const { attrs, ...rest } = props, e = Object.assign(document.createElement(tag), rest);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  e.append(...kids.flat(3).filter(k => k !== null && k !== undefined && k !== '' && k !== false));
+  return e;
+};
+const store = {
+  get(k, or) { try { return JSON.parse(localStorage.getItem('kestrel_' + k)) ?? or; } catch (e) { return or; } },
+  set(k, v) { try { localStorage.setItem('kestrel_' + k, JSON.stringify(v)); } catch (e) { /* private browsing: works without saving */ } },
+};
+const M = 1e6, BODIES = ['Saloon', 'SUV', 'Hatchback', 'Bus', 'Pickup', 'Coupe', 'Wagon'];
+const VISITS = [['Viewing', 'See the car'], ['Test Drive', 'Test drive'], ['Mechanic Check', 'Bring my mechanic'], ['Video Call', 'Video call']];
+const nowMinute = () => Math.floor(Date.now() / 60000) + 60; // Minutes on a Lagos clock, counted from 1970
+const say = (day, o) => new Date(day * 864e5).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+const clock = m => { const h = Math.floor(m % 1440 / 60); return (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
+const when = m => say(Math.floor(m / 1440), { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + clock(m);
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const digits = v => { const d = String(v).replace(/\D/g, ''); return d ? Number(d) : ''; };
+
+let site = null, me = store.get('me', {}), mine = store.get('visits', []), filter = { budget: 0, body: '' }, sending = { body: '', key: '' };
+
+async function api(action, ...args) {
+  let res;
+  try {
+    // Plain text avoids a browser check that Apps Script cannot answer
+    res = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+    res = await res.json();
+  } catch (e) { throw new Error('The showroom did not get an answer. Check your network and try again.'); }
+  if (!res.ok) throw Object.assign(new Error(res.error), { refresh: res.refresh });
+  return res.result;
+}
+/** The same details keep the same key, so tapping again on a bad network never sends twice. */
+function send(action, p) {
+  const body = action + JSON.stringify(p);
+  if (sending.body !== body) sending = { body, key: Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('') };
+  return api(action, { ...p, key: sending.key });
+}
+async function loadSite() {
+  site = await api('site');
+  $('name').textContent = site.name;
+  $('foot').textContent = site.name + '. We use your name and number only to help you with a car. Pay only into our business account, after you have seen the car.';
+}
+const wa = (label, words) => site.whatsapp ? el('a', { className: 'other', href: 'https://wa.me/' + site.whatsapp + '?text=' + encodeURIComponent(words), target: '_blank', rel: 'noopener', textContent: label }) : null;
+const inMillions = n => (n / M).toFixed(n % M ? 1 : 0) + 'm';
+
+// ---------- cars, drawn from the front until real photos are added ----------
+const PAINT = { black: '#2B2E35', white: '#F7F8FA', silver: '#B4BAC3', grey: '#7F8792', gray: '#7F8792', blue: '#3C64A8', red: '#B3282D', gold: '#B99B5C', brown: '#6E4E3A', green: '#3D6B4D' };
+function front(c, big) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  const add = (tag, at, words) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); if (words) e.textContent = words; svg.append(e); };
+  const tall = /SUV|Bus|Pickup/.test(c.body), top = tall ? 6 : 22, paint = PAINT[c.colour.toLowerCase()] || '#8A93A3', edge = '#1A2242';
+  svg.setAttribute('viewBox', '0 0 200 164'); svg.setAttribute('class', 'front'); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Drawing of a ' + c.colour.toLowerCase() + ' ' + (tall ? 'SUV' : 'car') + ', real photos coming');
+  [24, 150].forEach(x => add('rect', { x, y: 128, width: 26, height: 30, rx: 5, fill: '#14182A' }));
+  add('path', { d: `M52 ${top}h96q9 0 12 8l20 ${80 - top}H20l20-${80 - top}q3-8 12-8z`, fill: paint, stroke: edge, 'stroke-width': 2.5 });
+  [[4, 1], [196, -1]].forEach(([x, k]) => add('path', { d: `M${x} 70h${14 * k}q${6 * k} 0 ${6 * k} 6v8h${-20 * k}q${-3 * k}-9 0-14z`, fill: paint, stroke: edge, 'stroke-width': 2.5 }));
+  add('path', { d: `M54 ${top + 7}h92q5 0 7 5l16 ${70 - top}H31l16-${70 - top}q2-5 7-5z`, fill: '#1F2C63' }); // The windscreen
+  add('path', { d: 'M20 86h160q12 6 12 22v22q0 10-10 10H18q-10 0-10-10v-22q0-16 12-22z', fill: paint, stroke: edge, 'stroke-width': 2.5 });
+  [16, 152].forEach(x => add('rect', { x, y: 104, width: 32, height: 13, rx: 6, fill: '#FFFBE3', stroke: edge, 'stroke-width': 2 }));
+  add('rect', { x: 62, y: 103, width: 76, height: tall ? 20 : 15, rx: 4, fill: '#14182A' });
+  add('rect', { x: 78, y: 127, width: 44, height: 10, rx: 2, fill: '#fff', stroke: edge, 'stroke-width': 1.5 });
+  const mid = (top + 7 + 82) / 2;
+  add('text', { x: 100, y: mid - (tall ? 4 : 2), 'font-size': tall ? 24 : 20 }, String(c.year));
+  add('text', { x: 100, y: mid + (tall ? 27 : 24), 'font-size': tall ? 36 : 32 }, inMillions(c.price));
+  return svg;
+}
+const picture = c => c.photos.length ? el('div', { className: 'shot' }, el('img', { src: c.photos[0], alt: c.name, loading: 'lazy', onerror() { this.parentNode.replaceWith(front(c)); } }), el('b', { textContent: c.year + '  ' + inMillions(c.price), attrs: { 'aria-hidden': 'true' } })) : front(c);
+const STATE = { reserved: 'Reserved for now', coming: 'On its way to us' };
+
+// ---------- the lot ----------
+function home() {
+  const prices = site.cars.map(c => c.price), low = Math.floor(Math.min(...prices, 5 * M) / M), high = Math.ceil(Math.max(...prices, 10 * M) / M);
+  const out = el('output', { id: 'spent' }), tell = el('p', { className: 'tell', attrs: { role: 'status' } }), bays = el('ul', { className: 'bays' }), none = el('div', { className: 'none' });
+  if (!filter.budget || filter.budget > high) filter.budget = high;
+  const slide = el('input', { type: 'range', min: low, max: high, step: 1, value: filter.budget, id: 'budget', oninput() { filter.budget = Number(this.value); draw(); } });
+  const kinds = BODIES.filter(b => site.cars.some(c => c.body === b));
+  function draw() {
+    const any = filter.budget >= high, fits = site.cars.filter(c => c.price <= filter.budget * M && (!filter.body || c.body === filter.body)).sort((a, b) => (a.state !== 'free') - (b.state !== 'free') || b.price - a.price);
+    out.textContent = any ? 'Any amount' : 'Up to ₦' + filter.budget + ' million'; slide.setAttribute('aria-valuetext', out.textContent);
+    tell.textContent = fits.length ? plural(fits.length, 'car') + (any ? ' in the showroom' : ' within your budget') : 'No car here fits that yet.';
+    bays.replaceChildren(...fits.map(c => el('li', {}, el('a', { href: '#/car/' + c.id }, picture(c), el('h3', { textContent: c.name }), el('p', { className: 'cost', textContent: naira(c.price) }), el('p', { className: 'small', textContent: c.condition + ', ' + c.km.toLocaleString('en-NG') + ' km' }), STATE[c.state] ? el('p', { className: 'is', textContent: STATE[c.state] }) : null))));
+    none.replaceChildren(el('h2', { textContent: fits.length ? 'Not seeing the right one?' : 'Let us look for it' }), el('p', { style: 'margin-top:6px', textContent: 'Tell us the car and your budget. We message you when one comes in.' }), el('a', { className: 'main', href: '#/find', textContent: 'Find me a car' }));
+  }
+  draw();
+  const chip = (v, words) => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'body', value: v, checked: filter.body === v, onchange() { filter.body = v; draw(); } }), el('span', { textContent: words }));
+  $('view').replaceChildren(el('section', { className: 'wrap ask' }, el('div', { className: 'spend' }, el('h1', { tabIndex: -1 }, el('label', { htmlFor: 'budget', textContent: 'What can you spend?' })), out), slide,
+    kinds.length > 1 ? el('fieldset', { className: 'chips', attrs: { 'aria-label': 'Type of car' } }, chip('', 'All types'), kinds.map(b => chip(b, b))) : null),
+    el('section', { className: 'lot', attrs: { 'aria-label': 'Cars' } }, el('div', { className: 'wrap' }, tell, bays, none)));
+}
+
+// ---------- one car and its passport ----------
+const rows = list => el('dl', { className: 'rows' }, list.filter(r => r && r[1]).map(([k, v, cls]) => el('div', {}, el('dt', { textContent: k }), el('dd', { textContent: v, className: cls || '' }))));
+const NOT_YET = 'Not checked yet';
+function passport(c) {
+  const p = c.passport;
+  if (!p) return el('section', {}, el('h2', { textContent: 'Car Passport' }), el('p', { className: 'box2', textContent: c.state === 'coming' ? 'This car has not reached us. Our mechanic checks it when it arrives, and the report shows here.' : 'Our mechanic has not finished checking this car. The report shows here once it is done.' }));
+  const part = v => v === 'Good' ? ['Good', 'good'] : v === 'Fair' ? ['Fair, some wear', 'warn'] : v === 'Needs Work' ? ['Needs work', 'bad'] : [NOT_YET, 'warn'];
+  const from = (map, v) => map[v] || [NOT_YET, 'warn'];
+  return el('section', {}, el('h2', { textContent: 'Car Passport' }), el('p', { className: 'small', style: 'margin-top:4px', textContent: p.checked ? 'What our mechanic found on ' + say(p.checked, { day: 'numeric', month: 'long', year: 'numeric' }) + '. The good and the bad.' : 'Our mechanic has not finished this report.' }),
+    el('div', { className: 'box2' }, el('h3', { textContent: 'Faults we know about' }), el('p', { style: 'margin-top:4px', textContent: !p.faults ? 'Not written up yet. Ask us before you visit.' : /^none known$/i.test(p.faults) ? 'We found none. Bring your mechanic to check for yourself.' : p.faults + '.' })),
+    rows([...p.parts.map(([k, v]) => [k, ...part(v)]),
+      ['Accident history', ...from({ 'None Known': ['None that we know of', 'good'], 'Repaired Minor': ['Small repair done', 'warn'], 'Repaired Major': ['Big repair done', 'bad'], Unknown: ['We do not know', 'warn'] }, p.accident)],
+      ['Mileage', ...from({ 'Matches Records': ['Matches its records', 'good'], 'Not Confirmed': ['We could not confirm it', 'warn'], 'Does Not Match': ['Does not match its records', 'bad'] }, p.mileage)],
+      ['Customs papers', ...from({ Seen: ['Seen by us', 'good'], 'Not Needed': ['Not needed', ''] }, p.customs)],
+      ['VIN check with customs', ...from({ Passed: ['Passed', 'good'], 'Not Needed': ['Not needed', ''] }, p.vin)],
+      ['Ownership papers', ...(p.papers ? ['Seen by us', 'good'] : [NOT_YET, 'warn'])]]),
+    el('p', { className: 'small', style: 'margin-top:12px', textContent: 'The VIN ends in ' + c.vinEnd + '. Ask us for the full number, and check it with customs yourself before you pay.' }));
+}
+function carPage(id) {
+  const c = site.cars.find(x => x.id === id);
+  if (!c) return lost('That car has been sold or taken off the showroom.');
+  const booked = mine.find(v => v.car === c.id && v.start > nowMinute());
+  $('view').replaceChildren(el('div', { className: 'hero' }, el('div', { className: 'wrap' }, c.photos.length ? el('div', { className: 'strip', tabIndex: 0, attrs: { role: 'region', 'aria-label': 'Photos of the ' + c.name } }, c.photos.map((u, i) => el('img', { src: u, alt: c.name + ', photo ' + (i + 1), loading: i ? 'lazy' : 'eager', onerror() { const strip = this.parentNode; this.remove(); if (!strip.children.length) strip.replaceWith(front(c)); } }))) : front(c))),
+    el('div', { className: 'wrap page' }, el('h1', { textContent: c.name, tabIndex: -1 }), el('p', { className: 'price', textContent: naira(c.price) }), STATE[c.state] ? el('p', { style: 'font-weight:600', textContent: STATE[c.state] }) : null,
+      el('div', { className: 'two' }, el('section', {},
+        rows([['Condition', c.condition], ['Mileage', c.km ? c.km.toLocaleString('en-NG') + ' km' : ''], ['Gearbox', c.gearbox], ['Type', c.body], ['Colour', c.colour]]),
+        c.video ? el('a', { className: 'other', href: c.video, target: '_blank', rel: 'noopener', textContent: 'Watch the video' }) : null,
+        booked ? el('a', { className: 'main', href: '#/visit/' + booked.id, textContent: 'See my visit' }) : c.state === 'free' ? el('a', { className: 'main', href: '#/book/' + c.id, textContent: 'Book a visit' }) : el('a', { className: 'main', href: '#/wait/' + c.id, textContent: 'Tell me when it is free' }),
+        wa('Ask about this car', 'Hello, I am asking about the ' + c.name + ' (' + c.id + ') at ' + naira(c.price) + '.')), passport(c))));
+}
+
+// ---------- forms ----------
+const field = (label, props, hint) => { const i = el('input', { className: 'in', ...props }); return [i, el('label', { className: 'f' }, label, hint ? el('small', { textContent: ' ' + hint }) : null, i)]; };
+const nameField = () => field('Your name', { value: me.name || '', required: true, autocomplete: 'name', maxLength: 60 });
+const phoneField = () => field('Phone number', { type: 'tel', value: me.phone || '', required: true, autocomplete: 'tel', placeholder: '0803 123 4567' });
+const amount = (label, value, required, hint) => { const f = field(label, { inputMode: 'numeric', value: value ? naira(value) : '', required, placeholder: '₦', oninput() { const d = digits(this.value); this.value = d ? naira(d) : ''; } }, hint); return f; };
+const remember = (name, phone) => { me = { name: name.trim(), phone: phone.trim() }; store.set('me', me); };
+/** Runs work() when the form is sent, and keeps what was typed if it fails. */
+function form(button, work, ...kids) {
+  const error = el('p', { className: 'err', attrs: { role: 'alert' } }), go = el('button', { className: 'main', type: 'submit', textContent: button });
+  return el('form', { async onsubmit(e) {
+    e.preventDefault(); if (go.disabled) return;
+    error.textContent = ''; go.disabled = true; go.textContent = 'Sending…';
+    try { await work(); } catch (x) { error.textContent = x.message; if (x.refresh) { try { await loadSite(); this.dispatchEvent(new Event('fresh')); } catch (ignore) { /* keep the page as it is */ } } }
+    go.disabled = false; go.textContent = button;
+  } }, ...kids, error, go);
+}
+
+function bookPage(id) {
+  let c = site.cars.find(x => x.id === id);
+  if (!c || c.state !== 'free') return lost('That car is not open for visits right now.');
+  const v = site.visits, first = Math.floor(nowMinute() / 1440), starts = [];
+  for (let h = Math.ceil(v.from); h * 60 + v.minutes <= v.to * 60; h++) starts.push(h * 60);
+  const open = (day, m) => day * 1440 + m >= nowMinute() + v.notice && !c.taken.some(t => Math.abs(t - day * 1440 - m) < v.minutes);
+  const days = Array.from({ length: v.ahead + 1 }, (_, i) => first + i).filter(d => v.days.includes((d + 4) % 7) && starts.some(m => open(d, m)));
+  if (!days.length) return lost('There is no visit time open online. Message us and we will arrange one.');
+  let day = days[0], time = null, type = 'Viewing';
+  const times = el('div', { className: 'times' });
+  const drawTimes = () => { if (time !== null && !open(day, time)) time = null; times.replaceChildren(...starts.map(m => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'time', value: m, required: true, checked: time === m, disabled: !open(day, m), onchange() { time = m; } }), el('span', { textContent: clock(m) })))); };
+  drawTimes();
+  const [name, nameBox] = nameField(), [phone, phoneBox] = phoneField(), [offer, offerBox] = amount('Your offer', 0, false, '(if you want to make one)'), others = el('input', { type: 'checkbox' });
+  const f = form('Book this visit', async () => {
+    if (time === null) throw new Error('Choose a time.');
+    const r = await send('bookVisit', { car: c.id, type, start: day * 1440 + time, name: name.value, phone: phone.value, offer: digits(offer.value), others: others.checked });
+    remember(name.value, phone.value); mine = [r].concat(mine.filter(x => x.id !== r.id)).slice(0, 10); store.set('visits', mine);
+    try { await loadSite(); } catch (ignore) { /* the visit is saved: show it anyway */ }
+    location.hash = '#/visit/' + r.id;
+  }, el('fieldset', { className: 'f' }, el('legend', { textContent: 'What would you like to do?' }), el('div', { className: 'kinds' }, VISITS.map(([k, words]) => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'kind', value: k, checked: k === type, onchange() { type = k; } }), el('span', { textContent: words }))))),
+    el('fieldset', { className: 'f' }, el('legend', { textContent: 'Which day?' }), el('div', { className: 'days' }, days.map(d => el('label', { className: 'pick' }, el('input', { type: 'radio', name: 'day', value: d, checked: d === day, onchange() { day = d; drawTimes(); } }), el('span', {}, say(d, { weekday: 'short' }), el('b', { textContent: say(d, { day: 'numeric' }) }), say(d, { month: 'short' })))))),
+    el('fieldset', { className: 'f' }, el('legend', { textContent: 'What time?' }), times), nameBox, phoneBox, offerBox,
+    el('label', { className: 'tick' }, others, el('span', { textContent: 'Message me about other cars like this one' })));
+  f.addEventListener('fresh', () => { const x = site.cars.find(y => y.id === id); if (x) { c = x; drawTimes(); } });
+  $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'Visit the ' + c.name, tabIndex: -1 }), el('p', { style: 'margin-top:6px', textContent: 'Free, and you do not have to buy.' }), f));
+}
+function visitPage(id) {
+  const v = mine.find(x => x.id === id);
+  if (!v) return lost('This visit was not booked on this phone. Message us if you need help with it.');
+  const over = v.start + site.visits.minutes < nowMinute(), video = v.type === 'Video Call';
+  $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: over ? 'This visit has passed' : 'Your visit is booked', tabIndex: -1 }), over ? null : el('p', { style: 'margin-top:8px', textContent: 'We will message you on WhatsApp to confirm it.' }),
+    rows([['Car', v.carName], ['When', when(v.start)], ['Visit', (VISITS.find(x => x[0] === v.type) || [])[1]], ['Where', video ? 'We call you on WhatsApp' : v.address || 'We will send you the address'], ['Visit number', v.id]]),
+    over || video ? null : el('div', { className: 'box2' }, el('h3', { textContent: 'Before you come' }), el('p', { style: 'margin-top:4px', textContent: 'Bring your driving licence if you want a test drive. You are welcome to bring a mechanic. Do not pay anyone before you see the car.' })),
+    wa('Change or cancel this visit', 'Hello, I am ' + v.name + '. About my visit ' + v.id + ' for the ' + v.carName + ' on ' + when(v.start) + ': '), el('a', { className: 'other', href: '#/', textContent: 'See all cars' })));
+}
+function thanks(words) { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'We have your request', tabIndex: -1 }), el('p', { style: 'margin-top:10px', textContent: words }), el('a', { className: 'main', href: '#/', textContent: 'See all cars' }))); $('view').querySelector('h1').focus({ preventScroll: true }); scrollTo(0, 0); setTitle(); }
+function waitPage(id) {
+  const c = site.cars.find(x => x.id === id);
+  if (!c) return lost('That car has been sold or taken off the showroom.');
+  const [name, nameBox] = nameField(), [phone, phoneBox] = phoneField();
+  $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'Tell me when it is free', tabIndex: -1 }), el('p', { style: 'margin-top:8px', textContent: c.state === 'coming' ? 'The ' + c.name + ' is on its way. We message you when it arrives.' : 'Someone has reserved the ' + c.name + '. We message you if it opens up, or when a similar one comes in.' }),
+    form('Tell me', async () => { await send('findCar', { car: c.id, name: name.value, phone: phone.value }); remember(name.value, phone.value); thanks('We will message you about the ' + c.name + '.'); }, nameBox, phoneBox)));
+}
+function findPage() {
+  const makes = [...new Set(['Toyota', 'Honda', 'Lexus', 'Mercedes-Benz', 'Hyundai', 'Kia', 'Nissan', 'Ford', 'Peugeot', 'BMW', ...site.cars.map(c => c.make)])].sort(), choose = (label, list, value) => { const s = el('select', { className: 'in' }, list.map(([v, w]) => el('option', { value: v, textContent: w }))); s.value = value; return [s, el('label', { className: 'f' }, label, s)]; };
+  const [body, bodyBox] = choose('Type of car', [['', 'Any type'], ...BODIES.map(b => [b, b])], filter.body), [make, makeBox] = choose('Make', [['', 'Any make'], ...makes.map(m => [m, m])], '');
+  const Y = new Date().getFullYear(), [year, yearBox] = choose('Oldest year you would accept', [['', 'Any year'], ...Array.from({ length: 22 }, (_, i) => [Y - i, String(Y - i)])], '');
+  const top = Math.ceil(Math.max(...site.cars.map(c => c.price), 0) / M), [budget, budgetBox] = amount('The most you can spend', filter.budget && filter.budget < top ? filter.budget * M : 0, true), [model, modelBox] = field('Model', { maxLength: 30, placeholder: 'Corolla' }, '(if you have one in mind)');
+  const [name, nameBox] = nameField(), [phone, phoneBox] = phoneField();
+  $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'Find me a car', tabIndex: -1 }), el('p', { style: 'margin-top:8px', textContent: 'We message you when a car that fits comes in. Tell us to stop at any time.' }),
+    form('Find my car', async () => { await send('findCar', { body: body.value, make: make.value, model: model.value, year: digits(year.value), budget: digits(budget.value), name: name.value, phone: phone.value }); remember(name.value, phone.value); thanks('We will message you when a car that fits comes in.'); }, budgetBox, bodyBox, makeBox, modelBox, yearBox, nameBox, phoneBox)));
+}
+function questions() { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'Questions', tabIndex: -1 }), el('div', { style: 'margin-top:18px' }, site.questions.map(f => el('details', {}, el('summary', { textContent: f.q }), el('p', { textContent: f.a })))), wa('Ask something else', 'Hello, I have a question.'))); }
+function lost(words) { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'Not here', tabIndex: -1 }), el('p', { textContent: words, style: 'margin-top:10px' }), el('a', { className: 'main', href: '#/', textContent: 'See all cars' }), wa('Message us', 'Hello, I need help finding a car.'))); }
+
+const PAGES = { car: carPage, book: bookPage, visit: visitPage, wait: waitPage, find: findPage, questions };
+function render() {
+  let path = ''; try { path = decodeURIComponent(location.hash); } catch (ignore) { /* a broken link: show the lot */ }
+  const [, page, id] = path.split('/');
+  document.querySelectorAll('.top nav a').forEach(a => a.hash === '#/' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (!page) home(); else if (Object.hasOwn(PAGES, page)) PAGES[page](id); else lost('This page does not exist.');
+  setTitle();
+}
+function setTitle() { document.title = ($('view').querySelector('h1')?.textContent || 'Cars') + ' | ' + site.name; }
+addEventListener('hashchange', () => { if (!site) return; render(); scrollTo(0, 0); $('view').querySelector('h1')?.focus({ preventScroll: true }); });
+async function start() {
+  try { await loadSite(); render(); }
+  catch (e) { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'The showroom did not open' }), el('p', { textContent: e.message, style: 'margin-top:10px' }), el('button', { className: 'main', type: 'button', textContent: 'Try again', onclick: start }))); }
+}
+start();
+</script>
+</body>
+</html>

@@ -49,7 +49,7 @@ const iso = d => new Date(d * 864e5).toISOString().slice(0, 10);
 const tick = (label, on) => { const i = el('input', { type: 'checkbox', checked: !!on }); return [i, el('label', { className: 'tick' }, i, el('span', { textContent: label }))]; };
 const segment = (name, options) => el('fieldset', { className: 'f', style: 'margin-top:18px' }, el('legend', { textContent: 'Show', className: 'small' }), el('div', { className: 'seg' }, options.map(([v, t]) => el('label', { className: 'pick' }, el('input', { type: 'radio', name, value: v, checked: show[name] === v, onchange() { show[name] = v; render(); $('view').querySelector('input[name=' + name + ']:checked').focus(); } }), el('span', { textContent: t })))));
 const missing = what => page('Not here', line(what + ' is not in the Sheet any more.'), go('Go to Today', '', true));
-const low = s => String(s || '').charAt(0) + String(s || '').slice(1).toLowerCase();
+const low = s => (String(s || '').charAt(0) + String(s || '').slice(1).toLowerCase()).replace(/\bvin\b/gi, 'VIN');
 const nextDays = [[1, 'Tomorrow'], [3, 'In 3 days'], [7, 'In a week'], [30, 'In a month'], [0, 'No date']];
 const carOptions = f => [['', 'Choose a car'], ...D.cars.filter(f).map(c => [c.id, c.name + ', ' + (c.colour || 'no colour').toLowerCase() + ', ' + naira(c.ask)])];
 

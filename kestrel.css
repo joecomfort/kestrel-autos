@@ -1,0 +1,69 @@
+/* Shared by Kestrel Manager, the buyer's page and the owner's page */
+:root{--ink:#1A2242;--glass:#1F2C63;--act:#2F46C4;--mark:#FFEE8C;--ground:#D3D9E2;--pale:#EEF1F6;--line:#C5CCD8;--soft:#4F5873;--good:#17663F;--warn:#7A4700;--bad:#A3212B}
+*,::before,::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-weight:800;line-height:1.14;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(30px,8vw,46px)}
+h1:focus{outline:none}
+h2{font-size:24px}
+p,ul,dl,dd,fieldset{margin:0;padding:0;border:0;min-width:0}
+ul{list-style:none}
+a{color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.narrow{max-width:600px}
+.page{padding-top:22px;padding-bottom:56px}
+.small{font-size:15px;color:var(--soft)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;min-height:60px}
+.top a{display:inline-block;padding:12px 8px;text-decoration:none;white-space:nowrap}
+.top .name{margin-right:auto;padding-left:0;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.top nav{margin-left:-8px;white-space:nowrap}
+.top nav a:last-child{padding-right:0}
+.top [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 16px;border:2px solid var(--line);border-radius:6px;font-weight:600;line-height:1.2;text-align:center}
+.pick input:checked+span{border-color:var(--ink);background:var(--ink);color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--act);outline-offset:2px}
+
+.front{display:block;width:100%;height:auto}
+.front text{font-family:"Caveat Brush","Comic Sans MS",cursive;fill:var(--mark);text-anchor:middle}
+.rows{margin-top:12px}
+.rows div{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rows dd{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.rows dt{min-width:0;overflow-wrap:anywhere}
+.sumcell{white-space:nowrap;flex:none}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.box2{background:var(--pale);padding:16px 16px 14px;margin-top:16px}
+.box2 h3{font-size:18px}
+.f{display:block;font-weight:600;margin-top:16px}
+.f small{font-weight:400;font-size:15px;color:var(--soft)}
+.f legend{padding:0;margin-bottom:8px}
+.in{display:block;width:100%;min-width:0;min-height:50px;margin-top:5px;padding:10px 12px;border:2px solid #7C869C;border-radius:6px;background:#fff;font-weight:400}
+.tick{display:flex;gap:10px;align-items:flex-start;margin-top:18px}
+.tick input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:var(--act)}
+.err{color:var(--bad);font-weight:600;margin-top:14px}
+.err:empty{display:none}
+.main,.other{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:14px;padding:12px 18px;border:2px solid var(--act);border-radius:6px;font-weight:800;text-align:center;text-decoration:none}
+.main{background:var(--act);color:#fff}
+.other{background:#fff;color:var(--ink);border-color:var(--ink)}
+.main:disabled{opacity:.6}
+details{border-bottom:1px solid var(--line)}
+summary{padding:15px 0;font-weight:600;cursor:pointer}
+details p{padding-bottom:16px;max-width:65ch}
+footer{padding:22px 0 84px;background:var(--pale)}
+
+.in{appearance:auto}textarea.in{min-height:92px;resize:vertical}
+.main,.other{cursor:pointer}
+.done{background:#DDF0E4;padding:14px 16px;margin-bottom:18px}
+.done p{font-weight:600}
+.pair{display:flex;gap:8px;flex-wrap:wrap}.pair>*{flex:1 1 130px;margin-top:10px;min-height:48px;padding:10px 12px}
+h2{margin-top:34px}
+.tablescroll{overflow-x:auto}
+@media print{.noprint,.top nav,footer,.done{display:none!important}body{font-size:14px}.page{padding:0}}

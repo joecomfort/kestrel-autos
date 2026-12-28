@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2C63">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your car</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M22 14h56l16 52H6z' fill='%231F2C63'/><path d='M30 54l12-26M50 54V28M70 54L58 28' stroke='%23FFEE8C' stroke-width='7' stroke-linecap='round'/><rect x='6' y='70' width='88' height='16' rx='4' fill='%232F46C4'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kestrel.css">
+<style>
+.glass{background:var(--ground);padding:18px 0 22px}
+.glass .front{max-width:330px;margin:auto}
+.bank{background:var(--pale);padding:16px;margin-top:14px}
+.bank .num{font-weight:800;font-size:30px;letter-spacing:.03em}
+.receipt{border:2px solid var(--ink);border-radius:6px;padding:16px;margin-top:14px}
+.receipt h3{font-size:19px}
+@media print{.glass{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="name" href="../" id="name">Your car</a></div></header>
+<main id="view"><div class="wrap page narrow"><p role="status">Opening your page…</p></div></main>
+<footer><div class="wrap small" id="foot"></div></footer>
+<script src="../kestrel.js"></script>
+<script>
+const ACTION = 'deal';
+const [id, code] = location.hash.slice(1).split('.');
+let d = null;
+const wa = (label, words) => d && d.whatsapp ? el('a', { className: 'other noprint', href: 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(words), target: '_blank', rel: 'noopener', textContent: label }) : null;
+const printer = label => el('button', { className: 'other noprint', type: 'button', textContent: label, onclick: () => print() });
+async function start() {
+  try { d = await api(ACTION, id || '', code || ''); $('name').textContent = d.business; draw(); }
+  catch (e) { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'This page did not open' }), el('p', { textContent: e.message, style: 'margin-top:10px' }), el('button', { className: 'main', type: 'button', textContent: 'Try again', onclick: start }))); }
+}
+addEventListener('hashchange', () => location.reload());
+
+const GLASS = { hold: ['On hold', 'for you'], paying: ['Reserved'], ready: ['Paid', 'in full'], delivered: ['It is', 'yours'], expired: ['Hold', 'ended'], cancelled: ['Cancelled'] };
+const words = () => ({
+  hold: ['We are holding the ' + d.car + ' for you', d.payments.some(p => !p.seen) ? 'You do not need to do anything now.' : 'Pay your deposit before ' + until(d.holdUntil) + ' to keep it.'],
+  paying: ['The ' + d.car + ' is reserved for you', naira(d.balance) + ' is left to pay' + (d.dueOn ? ' by ' + say(d.dueOn, { weekday: 'long', day: 'numeric', month: 'long' }) : '') + '.'],
+  ready: ['The ' + d.car + ' is fully paid', 'Bring your ID when you come to pick it up. You will sign for the car, the papers and the keys.'],
+  delivered: ['The ' + d.car + ' is yours', 'Keep this page. Your receipt is below.'],
+  expired: ['Your hold on the ' + d.car + ' has ended', 'Please do not pay now. Message us first, so we can check the car is still free.'],
+  cancelled: ['This sale was cancelled', d.refundDue ? 'We have ' + naira(d.refundDue) + ' to send back to you.' : 'There is nothing to pay on this page.'],
+}[d.stage]);
+function draw(message) {
+  const [title, line] = words(), waiting = d.payments.filter(p => !p.seen), seen = d.payments.filter(p => p.seen), me = ' (' + d.id + ')';
+  document.title = title + ' | ' + d.business;
+  $('foot').textContent = d.business + (d.address ? ', ' + d.address : '') + '. Pay only into the account shown on this page. If anyone sends you a different one, call us first.';
+  $('view').replaceChildren(
+    el('div', { className: 'glass' }, el('div', { className: 'wrap' }, front(d, GLASS[d.stage]))),
+    el('div', { className: 'wrap page narrow' },
+      message ? el('div', { className: 'done', attrs: { role: 'status' } }, el('p', { textContent: message })) : null,
+      el('h1', { textContent: title, tabIndex: -1 }), el('p', { textContent: line, style: 'margin-top:10px' }),
+      waiting.length ? el('div', { className: 'box2' }, el('h3', { textContent: 'We are checking your ' + naira(waiting[0].amount) }), el('p', { textContent: 'You told us you sent this on ' + day(waiting[0].day) + '. It counts when we see it in our bank. We will message you.' })) : null,
+      d.canPay && !waiting.length ? pay() : null,
+      el('h2', { textContent: 'What you are paying' }),
+      rows([['Car', d.car], ['Buyer', d.name], ['Price', naira(d.price)], d.tradeIn ? ['Less your trade-in car', '- ' + naira(d.tradeIn)] : null, ['Paid so far', naira(d.paid)], d.stage === 'cancelled' ? null : ['Left to pay', naira(Math.max(0, d.balance)), d.balance > 0 ? '' : 'good']]),
+      seen.length ? receipt(seen) : null,
+      wa('Message us', 'Hello, I have a question about my ' + d.car + me + '.')));
+}
+function pay() {
+  const first = !d.paid, ask = first ? d.deposit : d.balance, [sum, box] = amount('How much did you send?', ask, true);
+  if (!d.bank) return el('div', { className: 'box2' }, el('p', { textContent: 'Message us for the account number to pay into.' }));
+  const copy = el('button', { className: 'other', type: 'button', textContent: 'Copy the account number', async onclick() { try { await navigator.clipboard.writeText(d.bank.number); this.textContent = 'Copied'; } catch (e) { this.textContent = 'Press and hold the number to copy it'; } } });
+  return el('section', { className: 'noprint' }, el('h2', { textContent: first ? 'Pay your ' + naira(ask) + ' deposit' : 'Pay your balance' }),
+    el('div', { className: 'bank' }, el('p', { textContent: d.bank.bank }), el('p', { className: 'num', textContent: d.bank.number }), el('p', { textContent: d.bank.name })), copy,
+    el('p', { className: 'small', style: 'margin-top:12px', textContent: 'Write ' + d.id + ' as the transfer description, so we find it quickly. After you send it, tell us here.' }),
+    form('I have sent it', async () => { const n = digits(sum.value); d = await api('dealPaid', id, code, n); draw('Thank you. We will check our bank and message you.'); scrollTo(0, 0); $('view').querySelector('h1').focus({ preventScroll: true }); }, box));
+}
+function receipt(list) {
+  return el('section', {}, el('h2', { textContent: 'Your receipt' }), el('div', { className: 'receipt' },
+    el('h3', { textContent: d.business }), d.address ? el('p', { className: 'small', textContent: d.address }) : null,
+    rows([['Receipt for', d.name], ['Car', d.car], d.vinEnd ? ['VIN ends in', d.vinEnd] : null, ['Sale number', d.id], ['Price agreed', naira(d.price)], d.tradeIn ? ['Trade-in car', '- ' + naira(d.tradeIn)] : null]),
+    rows(list.map(p => [day(p.day) + ', ' + (p.type === 'Refund' ? 'refund to you, ' : '') + p.method.toLowerCase() + ' (' + p.id + ')', (p.type === 'Refund' ? '- ' : '') + naira(p.amount)])),
+    rows([['Total paid', naira(d.paid)], d.stage === 'cancelled' ? null : ['Left to pay', naira(Math.max(0, d.balance))]])),
+    printer('Print or save this receipt'));
+}
+start();
+</script>
+</body>
+</html>

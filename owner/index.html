@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2C63">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your car statement</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M22 14h56l16 52H6z' fill='%231F2C63'/><path d='M30 54l12-26M50 54V28M70 54L58 28' stroke='%23FFEE8C' stroke-width='7' stroke-linecap='round'/><rect x='6' y='70' width='88' height='16' rx='4' fill='%232F46C4'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kestrel.css">
+<style>
+.car{border-top:3px solid var(--ink);padding-top:18px;margin-top:30px}
+.car .front{max-width:230px}
+.car h2{margin-top:8px}
+.sum{font-weight:800;font-size:clamp(32px,9vw,48px);line-height:1.1;letter-spacing:-.02em;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="name" href="../" id="name">Your car</a></div></header>
+<main id="view"><div class="wrap page narrow"><p role="status">Opening your page…</p></div></main>
+<footer><div class="wrap small" id="foot"></div></footer>
+<script src="../kestrel.js"></script>
+<script>
+const ACTION = 'owner';
+const [id, code] = location.hash.slice(1).split('.');
+let d = null;
+const wa = (label, words) => d && d.whatsapp ? el('a', { className: 'other noprint', href: 'https://wa.me/' + d.whatsapp + '?text=' + encodeURIComponent(words), target: '_blank', rel: 'noopener', textContent: label }) : null;
+const printer = label => el('button', { className: 'other noprint', type: 'button', textContent: label, onclick: () => print() });
+async function start() {
+  try { d = await api(ACTION, id || '', code || ''); $('name').textContent = d.business; draw(); }
+  catch (e) { $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('h1', { textContent: 'This page did not open' }), el('p', { textContent: e.message, style: 'margin-top:10px' }), el('button', { className: 'main', type: 'button', textContent: 'Try again', onclick: start }))); }
+}
+addEventListener('hashchange', () => location.reload());
+
+function draw() {
+  document.title = 'Statement for ' + d.name + ' | ' + d.business;
+  $('foot').textContent = d.business + '. This page is only for you. It shows your own cars and nothing else.';
+  const owe = d.balance > 0;
+  $('view').replaceChildren(el('div', { className: 'wrap page narrow' },
+    el('h1', { textContent: 'Statement for ' + d.name, tabIndex: -1 }), el('p', { className: 'small', style: 'margin-top:6px', textContent: 'Up to ' + day(d.day) }),
+    el('p', { style: 'margin-top:22px;font-weight:600', textContent: owe ? 'We have this to pay you' : d.balance < 0 ? 'You have this to pay us for car costs' : d.paid ? 'You have been paid in full' : 'Nothing is due yet' }), d.balance ? el('p', { className: 'sum', textContent: naira(Math.abs(d.balance)) }) : null,
+    d.due || d.paid ? rows([['Your share so far', naira(d.due)], ['Already paid to you', naira(d.paid)]]) : null,
+    d.cars.map(car), d.cars.length ? null : el('p', { style: 'margin-top:24px', textContent: 'You have no cars with us right now.' }),
+    printer('Print or save this statement'), wa('Message us', 'Hello, I have a question about my car statement (' + d.id + ').')));
+}
+function car(c) {
+  const costs = c.costs.reduce((t, x) => t + x.amount, 0), short = c.sold ? ['Sold'] : /^Res|hold/.test(c.status) ? ['Has a', 'buyer'] : /^For/.test(c.status) ? ['For sale'] : ['Not on', 'sale'];
+  return el('section', { className: 'car' }, front(c, short), el('h2', { textContent: c.name }), el('p', { style: 'font-weight:600;margin-top:4px', textContent: c.sold ? 'Sold on ' + day(c.soldOn) : c.status }),
+    c.sold ? rows([c.price ? ['Sold for', naira(c.price)] : null, c.price ? ['Our ' + Math.round(c.percent * 1000) / 10 + '% commission', '- ' + naira(c.price - c.share)] : null, ['Your share', naira(c.share)], ...c.costs.map(x => ['Less: ' + x.what + ', ' + day(x.day), '- ' + naira(x.amount)]), ...c.payouts.map(x => ['Paid to you, ' + day(x.day), '- ' + naira(x.amount)]), ['Left to pay you', naira(c.balance), c.balance > 0 ? '' : 'good']])
+      : rows([c.days !== '' ? ['Days with us', String(c.days)] : null, ['People who asked in 30 days', String(c.asked)], ['People who came to see it', String(c.visits)], c.wants ? ['Amount you will get', naira(c.wants)] : c.percent ? ['Our commission', Math.round(c.percent * 1000) / 10 + '%'] : null, ...c.costs.map(x => ['We paid for: ' + x.what, naira(x.amount)]), costs ? ['We take this from your share', naira(costs)] : null, ['Agreement ends', day(c.ends)]]));
+}
+start();
+</script>
+</body>
+</html>

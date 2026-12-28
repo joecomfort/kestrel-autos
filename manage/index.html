@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2C63">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Kestrel Manager</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M22 14h56l16 52H6z' fill='%231F2C63'/><path d='M30 54l12-26M50 54V28M70 54L58 28' stroke='%23FFEE8C' stroke-width='7' stroke-linecap='round'/><rect x='6' y='70' width='88' height='16' rx='4' fill='%232F46C4'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../kestrel.css">
+<style>
+body{padding-bottom:74px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:flex;max-width:680px;padding:0 4px}
+.tabs a{flex:1;min-height:58px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;font-size:16px;border-top:4px solid transparent}
+.tabs a[aria-current]{border-top-color:var(--act);font-weight:800}
+.narrow{max-width:680px}
+.item{border-bottom:1px solid var(--line);padding:14px 0}
+.item h3{font-size:18px}
+.item h3 a{text-decoration:none}
+.item h3 a:hover{text-decoration:underline}
+.lot{list-style:none;margin-top:14px}
+.lot li{border-bottom:1px solid var(--line)}
+.lot a{display:flex;gap:14px;align-items:center;padding:12px 0;text-decoration:none}
+.lot h3{font-size:18px}
+.lot a:hover h3{text-decoration:underline}
+.pane{flex:0 0 92px;height:58px;background:var(--glass);color:var(--mark);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 27px/1 "Caveat Brush","Comic Sans MS",cursive;text-align:center}
+.pane small{font-size:16px;line-height:1}
+.lot .where{min-width:0;flex:1}
+.lot .cost{font-weight:600}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:16px}
+.actions>*{margin-top:0;min-height:50px;padding:10px}
+.link{background:none;border:0;padding:12px 0;text-decoration:underline;font-weight:600;text-align:left}
+.big{font-weight:800;font-size:clamp(32px,9vw,46px);line-height:1.1;letter-spacing:-.02em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg .pick span{padding:8px 12px}
+.count{font-weight:400;color:var(--soft)}
+h2 .count{font-size:18px}
+.dated{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="name" href="#/" id="name">Kestrel Manager</a><nav id="tools" hidden><a href="#/sync">Refresh</a></nav></div></header>
+<main id="view"></main>
+<nav class="tabs" id="tabs" aria-label="Main" hidden><div class="wrap"><a href="#/">Today</a><a href="#/cars">Cars</a><a href="#/buyers">Buyers</a><a href="#/sales">Sales</a><a href="#/more">More</a></div></nav>
+<script src="../kestrel.js"></script>
+<script src="manager.js"></script>
+</body>
+</html>

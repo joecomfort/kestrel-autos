@@ -190,7 +190,7 @@ function front(c, big) {
   add('text', { x: 100, y: mid + (tall ? 27 : 24), 'font-size': tall ? 36 : 32 }, inMillions(c.price));
   return svg;
 }
-const picture = c => c.photos.length ? el('div', { className: 'shot' }, el('img', { src: c.photos[0], alt: c.name, loading: 'lazy', onerror() { this.parentNode.replaceWith(front(c)); } }), el('b', { textContent: c.year + '  ' + inMillions(c.price), attrs: { 'aria-hidden': 'true' } })) : front(c);
+const picture = c => c.photos.length ? el('div', { className: 'shot' }, el('img', { src: c.photos[0].replace(/=w1200$/, '=w600'), alt: c.name, loading: 'lazy', onerror() { this.parentNode.replaceWith(front(c)); } }), el('b', { textContent: c.year + '  ' + inMillions(c.price), attrs: { 'aria-hidden': 'true' } })) : front(c);
 const STATE = { reserved: 'Reserved for now', coming: 'On its way to us' };
 
 // ---------- the lot ----------

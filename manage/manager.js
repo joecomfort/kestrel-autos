@@ -97,13 +97,60 @@ function carPage(id) {
   const post = [c.name + ' (' + c.condition + ')', [c.gearbox, c.km ? Number(c.km).toLocaleString('en-NG') + ' km' : '', c.colour].filter(Boolean).join(', '), 'Price: ' + naira(c.ask), 'See the full inspection report and book a visit: ' + link].join('\n');
   const wanting = D.buyers.filter(b => b.asked === c.id || b.best === c.id).filter(b => !/Bought|Lost/.test(b.stage));
   page(c.name, el('div', { style: 'max-width:260px;margin-top:14px' }, front(c, gone ? ['Gone'] : c.days === '' ? ['Soon'] : [String(c.days), c.days === 1 ? 'day here' : 'days here'])),
+    c.photos.length ? el('a', { className: 'thumbs', href: '#/photos/' + c.id, attrs: { 'aria-label': 'See the ' + plural(c.photos.length, 'photo') } }, c.photos.slice(0, 4).map(p => thumb(p, ''))) : null,
     line(low(c.status) + (c.online ? '. On your website.' : c.why && !gone ? '. Not on your website: ' + low(c.why) + '.' : '.'), c.online ? 'good' : ''), c.check ? line(low(c.check) + '.', 'bad') : null, c.todo ? line('What to do: ' + low(c.todo) + '.', 'warn') : null,
-    el('div', { className: 'actions' }, free ? go('Sell this car', 'sell/' + c.id, true) : sale ? go('Open the sale', 'sale/' + sale.id, true) : null, gone ? null : go('Book a visit', 'new-visit/' + c.id), go('Change details', 'edit/' + c.id), go('Car Passport', 'passport/' + c.id), go('Add a cost', 'cost/' + c.id), c.online ? chat('Share on WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(post)) : null),
+    el('div', { className: 'actions' }, free ? go('Sell this car', 'sell/' + c.id, true) : sale ? go('Open the sale', 'sale/' + sale.id, true) : null, gone ? null : go('Book a visit', 'new-visit/' + c.id), go(c.photos.length ? 'Photos (' + c.photos.length + ')' : 'Add photos', 'photos/' + c.id), go('Change details', 'edit/' + c.id), go('Car Passport', 'passport/' + c.id), go('Add a cost', 'cost/' + c.id), c.online ? chat('Share on WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(post)) : null),
     c.online ? el('button', { className: 'link', type: 'button', textContent: 'Copy a post for Instagram or Jiji', async onclick() { try { await navigator.clipboard.writeText(post); this.textContent = 'Copied'; } catch (e) { this.textContent = 'Your browser did not allow copying'; } } }) : null,
     gone ? null : priceForm(c),
     el('h2', { textContent: 'Money' }), rows([['Asking price', naira(c.ask)], ['Lowest price', naira(c.low)], c.ownership === 'Ours' ? ['You bought it for', naira(c.bought)] : ['Owner', owner ? owner.name : 'Not chosen'], c.ownership === 'Ours' ? null : ['Owner gets', c.ownerDeal === 'Percent' ? 'Price less ' + c.percent + '%' : naira(c.ownerWants)], ['You spent on it', naira(c.spent)], c.ownerOwes ? ['Owner owes for costs', naira(c.ownerOwes)] : null, gone ? null : ['Profit at asking price', naira(c.profitAsk), c.profitAsk < 0 ? 'bad' : 'good'], gone ? null : ['Profit at lowest price', naira(c.profitLow), c.profitLow < 0 ? 'bad' : 'good'], c.again && !gone ? ['Cost to buy it again today', naira(c.again)] : null, c.waiting ? ['Cost of waiting so far', naira(c.waiting)] : null]),
     costList(c), wanting.length ? [el('h2', { textContent: 'Buyers for this car' }), wanting.map(b => item(b.name, 'buyer/' + b.id, [b.stage + (b.budget ? ', budget ' + naira(b.budget) : '')]))] : null,
     c.notes ? [el('h2', { textContent: 'Notes' }), line(c.notes)] : null);
+}
+/** Photos of one car. Each is saved as soon as it is sent, so a lost network never costs you the ones before it. */
+const smaller = src => src.replace(/=w1200$/, '=w600'), fresh = {}; // fresh: photos just sent, shown from this phone until Google has them ready
+let sendingPhotos = '';
+addEventListener('beforeunload', e => { if (sendingPhotos) e.preventDefault(); });
+const thumb = (p, alt) => el('img', { src: fresh[p.link] || smaller(p.src), alt, loading: 'lazy', onerror() { this.replaceWith(el('p', { className: 'nophoto', textContent: 'This photo does not open. Check that anyone with the link can see it.' })); } });
+async function shrink(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  try { img.src = url; await img.decode(); } catch (e) { throw new Error('"' + file.name + '" is not a photo this phone can open.'); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = el('canvas', { width: Math.round(img.naturalWidth * k), height: Math.round(img.naturalHeight * k) }), g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height); // Drawing it again also drops the place it was taken
+  return c.toDataURL('image/jpeg', .8);
+}
+const tapId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+async function photoCall(kind, c, p) {
+  const key = tapId(), go = () => api('carPhoto', pin, kind, { id: c.id, ...p }, key);
+  let r; try { r = await go(); } catch (e) { if (!/^No answer/.test(e.message)) throw e; await new Promise(ok => setTimeout(ok, 1500)); r = await go(); } // One quiet retry. The key stops a double save
+  for (const x of new Set([c, byId(D.cars, c.id)])) if (x) { x.photo = r.photo; x.photos = r.photos; }
+  return r;
+}
+function photosPage(id) {
+  const c = byId(D.cars, id); if (!c) return missing('That car');
+  const status = el('p', { className: 'small', attrs: { role: 'status' }, style: 'margin-top:12px' }), error = el('div', { className: 'err', attrs: { role: 'alert' } }), grid = el('ul', { className: 'photos' }), here = () => grid.isConnected;
+  const pick = el('input', { type: 'file', accept: 'image/*', multiple: true, async onchange() {
+    const files = Array.from(this.files), room = 12 - c.photos.length, bad = []; this.value = ''; if (!files.length || sendingPhotos) return;
+    error.textContent = ''; pick.disabled = true; sendingPhotos = c.id; let saved = 0; if (files.length > room) bad.push('A car can have 12 photos, so ' + (files.length - room) + (files.length - room === 1 ? ' was' : ' were') + ' left out.');
+    const list = files.slice(0, room);
+    for (const [i, f] of list.entries()) {
+      status.textContent = 'Saving photo ' + (i + 1) + ' of ' + list.length + '. Keep this page open.';
+      try { const shot = await shrink(f), r = await photoCall('add', c, { data: shot.split(',')[1] }); fresh[r.photos.at(-1).link] = shot; saved++; draw(); }
+      catch (e) { bad.push(e.message); if (/PIN|No answer|not in the Sheet/.test(e.message)) { if (list.length - i > 1) bad.push(plural(list.length - i, 'photo') + ' not saved. Choose them again.'); break; } }
+    }
+    sendingPhotos = ''; pick.disabled = false; status.textContent = saved ? plural(saved, 'photo') + ' saved.' + (c.online ? ' Buyers can see ' + (saved === 1 ? 'it' : 'them') + ' within a minute.' : '') : '';
+    error.replaceChildren(...[...new Set(bad)].map(t => line(t))); draw(); if (!here() && location.hash === '#/car/' + c.id) render();
+  } });
+  const small = (label, kind, p, sure) => { let armed = !sure; return el('button', { className: 'other', type: 'button', textContent: label, disabled: !!sendingPhotos, async onclick() {
+    if (!armed) { armed = true; this.textContent = sure; setTimeout(() => { if (this.isConnected && !this.disabled) { armed = false; this.textContent = label; } }, 6000); return; }
+    grid.querySelectorAll('button').forEach(b => { b.disabled = true; }); this.textContent = 'Saving…'; error.textContent = '';
+    try { await photoCall(kind, c, { link: p.link }); status.textContent = kind === 'main' ? 'That is now the main photo.' : 'Photo removed.'; } catch (e) { error.replaceChildren(line(e.message)); } draw();
+  } }); };
+  const top = line(c.name);
+  const draw = () => { top.textContent = c.name + (c.photos.length ? '' : '. Buyers see a drawing until you add photos.'); add.hidden = c.photos.length >= 12; grid.replaceChildren(...c.photos.map((p, i) => el('li', {}, el('div', { className: 'shot' }, thumb(p, c.name + ', photo ' + (i + 1)), i ? null : el('b', { textContent: 'Main photo' })), el('div', { className: 'pair' }, i ? small('Make main', 'main', p) : null, small('Remove', 'remove', p, 'Tap again to remove'))))); };
+  const add = el('label', { className: 'main pickphoto' }, pick, el('span', { textContent: 'Add photos' }));
+  page('Photos', top, add, line('Take new photos or choose from your phone, up to 12. Start with the front corner, then the back, the inside, the dashboard and the engine.', 'small tips'), status, error, grid, go('Back to the car', 'car/' + c.id));
+  if (sendingPhotos) { status.textContent = 'Photos are still being saved. This page will show them when you open it again.'; pick.disabled = true; }
+  draw();
 }
 function priceForm(c) {
   const [ask, a] = amount('Asking price', c.ask, true), [least, b] = amount('Lowest price', c.low, true, '(only you see this)');
@@ -125,12 +172,12 @@ function carForm(id) {
   const [vin, f9] = field('VIN', { value: c.vin || '', maxLength: 20, autocapitalize: 'characters', spellcheck: false }, '(17 letters and numbers)'), [listing, f10] = choose('Where is it now?', LISTINGS.map(l => [l, l === 'On Sale' ? 'On my lot, for sale' : low(l)]), c.listing), [whose, f11] = choose('Whose car is it?', [['Ours', 'Ours'], ['For An Owner', 'I am selling it for someone']], c.ownership);
   const [cur, f12] = choose('Bought in', [['NGN', 'Naira'], ['USD', 'US dollars'], ['GBP', 'Pounds'], ['EUR', 'Euros'], ['CAD', 'Canadian dollars']], c.currency || 'NGN'), [buy, f13] = field('Buy price', { value: c.buy ? Number(c.buy).toLocaleString('en-NG') : '', inputMode: 'numeric', oninput() { const d = digits(this.value); this.value = d ? d.toLocaleString('en-NG') : ''; } }), [rate, f14] = field('Rate you paid', { value: c.rate || '', inputMode: 'decimal' }, '(naira for 1)');
   const [who, f15] = choose('Owner', [['', 'Choose the owner'], ...D.owners.map(o => [o.id, o.name])], c.owner), [deal, f16] = choose('Your deal with them', [['Fixed Amount', 'They want a fixed amount'], ['Percent', 'I take a percentage']], c.ownerDeal || 'Fixed Amount'), [wants, f17] = amount('Amount the owner wants', c.ownerWants), [pc, f18] = field('Your commission %', { value: c.percent || '', inputMode: 'decimal' }), [seen, f19] = tick("I have seen the owner's papers", c.ownerPapers === 'Yes'), [ends, f20] = date('Agreement ends', c.ends);
-  const [arrived, f21] = date('Date it arrived', c.arrived), [ask, f22] = amount('Asking price', c.ask, true), [least, f23] = amount('Lowest price', c.low, true, '(only you see this)'), [photo, f24] = field('Photo links', { value: c.photo || '', rows: 3 }, '(one on each line. A Google Drive photo works if anyone with the link can see it)'), [video, f25] = field('Video link', { value: c.video || '' }), [online, f26] = tick('Show it on my website', c.show === 'Yes'), [notes, f27] = field('Private notes', { value: c.notes || '', rows: 2, maxLength: 300 });
+  const [arrived, f21] = date('Date it arrived', c.arrived), [ask, f22] = amount('Asking price', c.ask, true), [least, f23] = amount('Lowest price', c.low, true, '(only you see this)'), [photo, f24] = field('Photo links', { value: c.photo || '', rows: 3 }, '(it is easier to tap Add photos on the page of the car. Links go one on each line)'), [video, f25] = field('Video link', { value: c.video || '' }), [online, f26] = tick('Show it on my website', c.show === 'Yes'), [notes, f27] = field('Private notes', { value: c.notes || '', rows: 2, maxLength: 300 });
   const ours = el('div', {}, f12, f13, f14), theirs = el('div', {}, D.owners.length ? f15 : null, el('a', { href: '#/new-owner', className: 'link', textContent: 'Add a new owner first' }), f16, f17, f18, f19, f20);
   const fit = () => { const mine = whose.value === 'Ours'; ours.hidden = !mine; theirs.hidden = mine; f14.hidden = cur.value === 'NGN'; f17.hidden = deal.value === 'Percent'; f18.hidden = deal.value !== 'Percent'; f21.hidden = listing.value === 'On The Way'; };
   [whose, cur, deal, listing].forEach(x => { x.onchange = fit; }); fit();
   page(id ? 'Change the ' + c.name : trade ? 'Add the trade-in car' : 'Add a car', form(id ? 'Save the car' : 'Add the car', () => {
-    const mine = whose.value === 'Ours', p = { make: make.value, model: model.value, year: digits(year.value), body: body.value, colour: colour.value, km: digits(km.value), gearbox: gear.value, condition: cond.value, vin: vin.value, listing: listing.value, ownership: whose.value, arrived: listing.value === 'On The Way' ? '' : arrived.value, ask: digits(ask.value), low: digits(least.value), photo: photo.value, video: video.value, show: online.checked ? 'Yes' : 'No', notes: notes.value };
+    const mine = whose.value === 'Ours', p = { make: make.value, model: model.value, year: digits(year.value), body: body.value, colour: colour.value, km: digits(km.value), gearbox: gear.value, condition: cond.value, vin: vin.value, listing: listing.value, ownership: whose.value, arrived: listing.value === 'On The Way' ? '' : arrived.value, ask: digits(ask.value), low: digits(least.value), ...(id && photo.value === (c.photo || '') ? {} : { photo: photo.value }), video: video.value, show: online.checked ? 'Yes' : 'No', notes: notes.value };
     Object.assign(p, mine ? { currency: cur.value, buy: digits(buy.value), rate: cur.value === 'NGN' ? '' : rate.value, owner: '', ownerDeal: '', ownerWants: '', percent: '', ownerPapers: '', ends: '' } : { owner: who.value, ownerDeal: deal.value, ownerWants: deal.value === 'Percent' ? '' : digits(wants.value), percent: deal.value === 'Percent' ? pc.value : '', ownerPapers: seen.checked ? 'Yes' : 'No', ends: ends.value, buy: '', currency: '', rate: '' });
     if (id) p.id = id; if (trade) p.tradeFor = trade.id;
     return act('saveCar', p, r => (id ? 'car/' : 'passport/') + r.car);
@@ -280,8 +327,8 @@ function askPin(message) {
   const [box, a] = field('Manager PIN', { type: 'password', inputMode: 'numeric', autocomplete: 'current-password', required: true }, '(in the Settings tab of your Sheet)'), [keep, b] = tick('Keep me signed in on this phone', true);
   page('Kestrel Manager', message ? line(message, 'err') : null, form('Open', async () => { pin = box.value.trim(); await load(); if (keep.checked) store.set('pin', pin); shown(); }, a, b)); box.focus();
 }
-const PAGES = { cars, car: carPage, 'new-car': () => carForm(''), edit: carForm, passport: passportForm, cost: costForm, buyers, buyer: buyerPage, 'new-buyer': buyerForm, visits, visit: visitPage, 'new-visit': newVisit, sales, sell: sellPage, sale: salePage, pay: payPage, handover: handoverPage, more, expense: expenseForm, owners, owner: ownerPage, 'new-owner': ownerForm, payout: payoutPage, past };
-const TAB = { '': 0, cars: 1, car: 1, 'new-car': 1, edit: 1, passport: 1, cost: 1, buyers: 2, buyer: 2, 'new-buyer': 2, visits: 2, visit: 2, 'new-visit': 2, sales: 3, sell: 3, sale: 3, pay: 3, handover: 3 };
+const PAGES = { cars, car: carPage, 'new-car': () => carForm(''), edit: carForm, passport: passportForm, photos: photosPage, cost: costForm, buyers, buyer: buyerPage, 'new-buyer': buyerForm, visits, visit: visitPage, 'new-visit': newVisit, sales, sell: sellPage, sale: salePage, pay: payPage, handover: handoverPage, more, expense: expenseForm, owners, owner: ownerPage, 'new-owner': ownerForm, payout: payoutPage, past };
+const TAB = { '': 0, cars: 1, car: 1, 'new-car': 1, edit: 1, passport: 1, photos: 1, cost: 1, buyers: 2, buyer: 2, 'new-buyer': 2, visits: 2, visit: 2, 'new-visit': 2, sales: 3, sell: 3, sale: 3, pay: 3, handover: 3 };
 function render() {
   let path = ''; try { path = decodeURIComponent(location.hash); } catch (ignore) { /* a broken link: show Today */ }
   const [, name = '', a, b] = path.split('/');
@@ -295,7 +342,7 @@ addEventListener('hashchange', async () => {
   render(); top0();
 });
 // Fresh numbers when you come back to the page after a while, but never while you are typing
-let left = 0; document.addEventListener('visibilitychange', async () => { if (document.hidden) { left = Date.now(); return; } if (!D || Date.now() - left < 12e4 || $('view').querySelector('form:not(details form)')) return; try { await load(); const y = scrollY; render(); scrollTo(0, y); } catch (ignore) { /* keep the last numbers */ } });
+let left = 0; document.addEventListener('visibilitychange', async () => { if (document.hidden) { left = Date.now(); return; } if (!D || Date.now() - left < 12e4 || $('view').querySelector('form:not(details form),.pickphoto')) return; try { await load(); const y = scrollY; render(); scrollTo(0, y); } catch (ignore) { /* keep the last numbers */ } });
 (async () => {
   if (!pin) return askPin('');
   $('view').replaceChildren(el('div', { className: 'wrap page narrow' }, el('p', { textContent: 'Opening your numbers…', attrs: { role: 'status' } })));
